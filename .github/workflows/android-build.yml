@@ -1,0 +1,29 @@
+name: Android APK Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build APK with Buildozer (Docker)
+        run: |
+          docker run --rm \
+            -e BUILDOZER_WARN_ON_ROOT=1 \
+            -v "${{ github.workspace }}:/home/user/host" \
+            -w /home/user/host \
+            --entrypoint /bin/bash \
+            kivy/buildozer -lc "ls -la android/ && yes | buildozer -v android debug"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: bin/*.apk
